@@ -17,17 +17,19 @@ private:
 
 	wstring ConvertStringToWString(const string& className);
 
+	
+
 public:
 
-	void InitWindow(int width, int height, const string& title, const Render& render, DrawCallback callback) override;
+	RECT rect = {};
+
+	void InitWindow(int x, int y, int width, int height, const string& title) override;
 
 	~Window_Win();
 
 	void ProcessMessages() override;
 
-	void Draw() override;
-
 	Canvas2D* GetCanvas() override;
 
-	void* GetHandle() override;
+	RECT* GetRect();
 };

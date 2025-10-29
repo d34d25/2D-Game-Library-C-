@@ -7,27 +7,20 @@ LRESULT WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
     switch (uMsg)
     {
     case WM_SIZE:
-        break;
-    case WM_PAINT:
     {
         Window_Win* windowWin = reinterpret_cast<Window_Win*>(GetWindowLongPtr(hwnd, GWLP_USERDATA));
 
-        PAINTSTRUCT ps;
-        BeginPaint(hwnd, &ps);
-
         if (windowWin)
         {
+           
             if (windowWin->GetCanvas())
             {
-                windowWin->Draw();
+                GetClientRect(hwnd, &windowWin->rect);
+                windowWin->GetCanvas()->Resize();
             }
         }
-
-        EndPaint(hwnd, &ps);
-        return 0;
     }
-    break;
-
+        break;
     case WM_CLOSE:
         DestroyWindow(hwnd);
         break;
@@ -53,13 +46,12 @@ wstring Window_Win::ConvertStringToWString(const string& className)
     }
 }
 
-void Window_Win::InitWindow(int width, int height, const string& title, const Render& render, DrawCallback callback)
+void Window_Win::InitWindow(int x, int y, int width, int height, const string& title)
 {
+
     classNamew = ConvertStringToWString(title);
 
     CLASS_NAME = classNamew.c_str();
-
-    userDrawCallback = callback;
 
     WNDCLASS wndClass = {};
     wndClass.lpszClassName = CLASS_NAME;
@@ -76,25 +68,21 @@ void Window_Win::InitWindow(int width, int height, const string& title, const Re
 
     DWORD style = WS_OVERLAPPEDWINDOW;
 
-    DWORD exStyle = WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED;
+    
+    DWORD exStyle = 0;
 
-    RECT rect;
+    rect.left = x;
+    rect.top = y;
 
-    rect.left = 200;
-    rect.top = 200;
-
-    this->width = width;
-    this->height = height;
-
-    rect.right = this->width;
-    rect.bottom = this->height;
+    rect.right = width;
+    rect.bottom = height;
 
     AdjustWindowRect(&rect, style, false);
 
     m_hwnd = CreateWindowEx(
         exStyle,
         CLASS_NAME,
-        L"",
+        CLASS_NAME,
         style,
         rect.left,
         rect.top,
@@ -108,15 +96,9 @@ void Window_Win::InitWindow(int width, int height, const string& title, const Re
 
     SetWindowLongPtr(m_hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
 
-    switch (render)
-    {
-    case Render::OPGL:
-        canvas = nullptr;
-        break;
-    case Render::DIRECTX:
-        canvas = nullptr;
-        break;
-    }
+    
+    canvas = new Canvas2D();
+    canvas->Init_OpenGL_Win(m_hwnd);
 
     ShowWindow(m_hwnd, SW_SHOW);
 }
@@ -126,6 +108,7 @@ Window_Win::~Window_Win()
 
     if (canvas)
     {
+        canvas->Destroy_OpenGL_Win();
         delete canvas;
         canvas = nullptr;
     }
@@ -151,22 +134,15 @@ void Window_Win::ProcessMessages()
     }
 }
 
-void Window_Win::Draw()
-{
-    if (canvas && userDrawCallback)
-    {
-        userDrawCallback(canvas);
-    }
-}
-
 Canvas2D* Window_Win::GetCanvas()
 {
     return canvas;
 }
 
-void* Window_Win::GetHandle()
+RECT* Window_Win::GetRect()
 {
-    return reinterpret_cast<void*>(m_hwnd);
+    return &rect;
 }
+
 
 

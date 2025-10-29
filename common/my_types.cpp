@@ -70,7 +70,8 @@ Vector2D Matrix32::transformVector(const Vector2D& vec) const
 Transform::Transform(Vector2D position, Vector2D scale, float angleDEG) :
     position(position), scale(scale)
 {
-    angleRAD = angleDEG * (LOCAL_PI / 180.0f);
+    this->angleDEG = angleDEG;
+    angleRAD = this->angleDEG * (LOCAL_PI / 180.0f);
 }
 
 vector<Vector2D> Transform::TransformVertices(const vector<Vector2D>& localVertices)
@@ -96,24 +97,12 @@ vector<Vector2D> Transform::TransformVertices(const vector<Vector2D>& localVerti
     return transformed;
 }
 
-void Transform::SetAngleDEG(float angle)
+float Transform::GetAngleRAD()
 {
-    angleRAD = angle * (LOCAL_PI / 180.0f);
+    angleRAD = this->angleDEG * (LOCAL_PI / 180.0f);
+    return this->angleRAD;
 }
 
-float Transform::GetAngleDEG()
-{
-    return angleRAD * (180.0f / LOCAL_PI);
-}
-
-Matrix32 Transform::GetMatrix() const
-{
-    Matrix32 scaleMat = Matrix32::Scale(scale.x, scale.y);
-    Matrix32 rotationMat = Matrix32::Rotation(angleRAD);
-    Matrix32 translationMat = Matrix32::Translation(-position.x, -position.y);
-
-    return translationMat * rotationMat * scaleMat;
-}
 
 
 

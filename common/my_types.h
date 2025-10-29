@@ -22,7 +22,7 @@ namespace Shapes
 {
 	struct Rectangle
 	{
-		float x, y, widht, height;
+		float x, y, width, height;
 	};
 
 	struct Circle
@@ -78,11 +78,11 @@ private:
 
 	const float LOCAL_PI = 3.1415927f; //to avoid circular dependency
 
-	Matrix32 matrix32;
-
 	float angleRAD;
 
 public:
+
+	float angleDEG;
 
 	Transform(
 		Vector2D position = { 0.0f,0.0f },
@@ -95,11 +95,7 @@ public:
 
 	vector<Vector2D> TransformVertices(const vector<Vector2D>& localVertices);
 
-	void SetAngleDEG(float angle);
-
-	float GetAngleDEG();
-
-	Matrix32 GetMatrix() const;
+	float GetAngleRAD();
 };
 
 
@@ -116,7 +112,7 @@ public:
 
 	int width = 0, height = 0;
 
-	float alpha = 1.0f;
+	float alpha = 255.0f;
 
 	void* handle;
 
@@ -124,7 +120,7 @@ public:
 
 	function<void(void*&)> cleanup;
 
-	Image() = default;
+	Image() :handle(nullptr) {};
 
 	Image(int w, int h, int a) : width(w), height(h),
 		data(w* h* CHANNELS), alpha(a), handle(nullptr) {
