@@ -1,16 +1,19 @@
 #pragma once
 #include <string>
 
-
 #ifdef _WIN32
+
+#include <windows.h>
 
 #pragma comment(lib, "opengl32.lib")
 #pragma comment(lib, "glu32.lib")
-#include <windows.h>
+
 #include <gl/GL.h>
 #include <gl/GLU.h>
 
-#endif // _WIN32
+#endif //_WIN32
+
+
 #include "my_types.h"
 
 using Camera = Transform;
@@ -26,30 +29,13 @@ struct OPGL_Color
 
 using namespace std;
 
-/*
-create a Canvas2D_Win and leave the rendering logic here, then stuff like 
-windows specific variables or the initalization, or methods that requires
-OS specific stuff goes to the child class
-
-the idea is that #ifdef s are only used on window and input initalization
-*/
 
 class Canvas2D
 {
 
-private:
-
-#ifdef _WIN32
-
-	HDC hdc;
-	HGLRC hrc;
-	HWND hwnd;
-
-#endif
+protected:
 
 	OPGL_Color ToOpenGLColor(Color color);
-
-	//camera
 
 	void ApplyCameraTransform();
 
@@ -63,21 +49,7 @@ public:
 
 	void BeginCameraTransform();
 
-	void CenterCamera();
-
-#ifdef _WIN32
-
-	void Init_OpenGL_Win(HWND hwnd);
-
-	void Destroy_OpenGL_Win();
-
-#endif
-
 	void ClearCanvas(Color color);
-
-	void Present();
-
-	void Resize();
 
 	//shapes
 	void DrawLine(const Vector2D& startPos, const Vector2D& endPos, const Color& color, int thickness = 1);
@@ -108,11 +80,17 @@ public:
 
 	void DrawTxt(const string& text, const Shapes::Rectangle textArea, const Color& color, float angle = 0.0f, const Vector2D& scale = { 1.0f,1.0f });
 
-	//camera
+	//virtual functions
 
-	Vector2D ScreenToWorld();
+	virtual void CenterCamera() = 0;
 
-	Vector2D WorldToScreen();
+	virtual void Present() = 0;
+
+	virtual void Resize() = 0;
+
+	virtual Vector2D ScreenToWorld() = 0;
+
+ 	virtual Vector2D WorldToScreen() = 0;
 };
 
 vector<Shapes::Rectangle> CropImage(const Image& img, int frameWidth, int frameHeight);

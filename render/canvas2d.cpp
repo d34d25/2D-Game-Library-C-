@@ -2,6 +2,7 @@
 #include "canvas2d.h"
 #include "my_math.h"
 #include <iostream>
+#include "canvas2d_win.h"
 
 
 
@@ -40,7 +41,6 @@ Shapes::Rectangle* PlayAnimation(Image& spriteSheet, vector<Shapes::Rectangle>& 
 
     return &frames[currentFrameIndex];
 }
-
 
 
 
@@ -94,35 +94,6 @@ GLuint Canvas2D::CreateTextureFromImage(const Image& image)
 }
 
 
-void Canvas2D::CenterCamera()
-{
-
-#ifdef  _WIN32
-
-	RECT rect;
-	GetClientRect(hwnd, &rect);
-
-	glViewport(0, 0, rect.right, rect.bottom);
-
-	float halfWidth = rect.right * 0.5f / camera.scale.x;
-	float halfHeight = rect.bottom * 0.5f / camera.scale.y;
-
-	glMatrixMode(GL_PROJECTION);
-	glLoadIdentity();
-
-	glOrtho(
-		camera.position.x - halfWidth, camera.position.x + halfWidth,
-		camera.position.y + halfHeight, camera.position.y - halfHeight,
-		-1.0, 1.0
-	);
-
-	glMatrixMode(GL_MODELVIEW);
-	glLoadIdentity();
-
-#endif //  _WIN32
-	
-}
-
 void Canvas2D::RestoreCameraTransform()
 {
 	glPopMatrix();
@@ -132,49 +103,6 @@ void Canvas2D::BeginCameraTransform()
 {
 	glPushMatrix();
 	ApplyCameraTransform();
-}
-
-void Canvas2D::Init_OpenGL_Win(HWND hwnd)
-{
-	RECT rect;
-	GetClientRect(hwnd, &rect);
-
-	this->hwnd = hwnd;
-
-	hdc = GetDC(hwnd);
-
-	PIXELFORMATDESCRIPTOR pfd = { 0 };
-	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
-	pfd.nVersion = 1;
-	pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-
-	pfd.iPixelType = PFD_TYPE_RGBA;
-
-	pfd.cColorBits = 32;
-	pfd.cRedBits = 8;
-	pfd.cGreenBits = 8;
-	pfd.cBlueBits = 8;
-	pfd.cAlphaBits = 8;
-
-	int pf = ChoosePixelFormat(hdc, &pfd);
-	SetPixelFormat(hdc, pf, &pfd);
-
-	hrc = wglCreateContext(hdc);
-	wglMakeCurrent(hdc, hrc);
-
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-	glClear(GL_COLOR_BUFFER_BIT);
-
-	CenterCamera();
-}
-
-void Canvas2D::Destroy_OpenGL_Win()
-{
-	wglMakeCurrent(NULL, NULL);
-	wglDeleteContext(hrc);
 }
 
 
@@ -187,24 +115,6 @@ void Canvas2D::ClearCanvas(Color color)
 }
 
 
-void Canvas2D::Present()
-{
-#ifdef  _WIN32
-
-	SwapBuffers(hdc);
-
-#endif //  _WIN32
-}
-
-void Canvas2D::Resize()
-{
-#ifdef  _WIN32
-	RECT rect;
-	GetClientRect(hwnd, &rect);
-	glViewport(0, 0, rect.right, rect.bottom);
-
-#endif //  _WIN32
-}
 
 void Canvas2D::DrawLine(const Vector2D& startPos, const Vector2D& endPos, const Color& color, int thickness)
 {
@@ -590,30 +500,3 @@ void Canvas2D::DrawTxt(const string& text, const Shapes::Rectangle textArea, con
 {
 }
 
-Vector2D Canvas2D::ScreenToWorld()
-{
-#ifdef  _WIN32
-
-	RECT rect;
-
-	GetClientRect(hwnd, &rect);
-
-	
-
-#endif //  _WIN32
-
-
-	return Vector2D();
-}
-
-Vector2D Canvas2D::WorldToScreen()
-{
-#ifdef  _WIN32
-
-	RECT rect;
-
-	GetClientRect(hwnd, &rect);
-
-#endif //  _WIN32
-	return Vector2D();
-}

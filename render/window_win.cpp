@@ -97,8 +97,9 @@ void Window_Win::InitWindow(int x, int y, int width, int height, const string& t
     SetWindowLongPtr(m_hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
 
     
-    canvas = new Canvas2D();
-    canvas->Init_OpenGL_Win(m_hwnd);
+    canvas = new Canvas2D_Win();
+
+    static_cast<Canvas2D_Win*>(canvas)->Init_OpenGL_Win(m_hwnd);
 
     ShowWindow(m_hwnd, SW_SHOW);
 }
@@ -108,7 +109,7 @@ Window_Win::~Window_Win()
 
     if (canvas)
     {
-        canvas->Destroy_OpenGL_Win();
+        static_cast<Canvas2D_Win*>(canvas)->Destroy_OpenGL_Win();
         delete canvas;
         canvas = nullptr;
     }
