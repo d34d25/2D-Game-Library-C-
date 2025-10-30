@@ -109,7 +109,7 @@ CollisionResult SAT(const Rigidbody& bodyA, const Rigidbody& bodyB)
         }
     }
 
-    Vector2D direction = SubtractVectors(bodyB.transform.position, bodyA.transform.position);
+    Vector2D direction = SubtractVectors(bodyB.transform->position, bodyA.transform->position);
 
     if (DotProduct(direction, normal) < 0.0f)
     {
@@ -134,10 +134,10 @@ CollisionResult CircleVsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB)
     Vector2D axis = { 0.0f,0.0f };
     Vector2D edge = { 0.0f,0.0f };
 
-    Vector2D circleCenter = bodyA.transform.position;
+    Vector2D circleCenter = bodyA.transform->position;
     float circleRadius = bodyA.radius;
 
-    Vector2D polygonCenter = bodyB.transform.position;
+    Vector2D polygonCenter = bodyB.transform->position;
     const vector<Vector2D>& worldVerticesB = bodyB.GetTransformedVertices();
 
     float minA, minB, maxA, maxB;
@@ -239,8 +239,8 @@ CollisionResult CircleVsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
 
     Vector2D normal = { 0.0f,0.0f };
 
-    Vector2D circleCenterA = bodyA.transform.position;
-    Vector2D circleCenterB = bodyB.transform.position;
+    Vector2D circleCenterA = bodyA.transform->position;
+    Vector2D circleCenterB = bodyB.transform->position;
 
     float circleRadiusA = bodyA.radius;
     float circleRadiusB = bodyB.radius;
@@ -381,7 +381,7 @@ ContactInfo ContactPointsPolygonCircle(const Rigidbody& bodyA, const Rigidbody& 
 
     const vector<Vector2D>& worldVerticesA = bodyA.GetTransformedVertices();
 
-    Vector2D circleCenter = bodyB.transform.position;
+    Vector2D circleCenter = bodyB.transform->position;
 
     float minDistSq = INFINITY;
 
@@ -411,8 +411,8 @@ ContactInfo ContactPointsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
 {
     ContactInfo contactInfo = {};
 
-    Vector2D centerA = bodyA.transform.position;
-    Vector2D centerB = bodyB.transform.position;
+    Vector2D centerA = bodyA.transform->position;
+    Vector2D centerB = bodyB.transform->position;
 
     float radiusA = bodyA.radius;
 
