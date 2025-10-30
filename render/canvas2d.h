@@ -88,7 +88,7 @@ public:
 
 	virtual void Resize() = 0;
 
-	virtual Vector2D ScreenToWorld() = 0;
+	virtual Vector2D ScreenToWorld(const Vector2D& screenPos) = 0;
 
  	virtual Vector2D WorldToScreen() = 0;
 };

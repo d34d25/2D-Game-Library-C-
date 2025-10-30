@@ -78,13 +78,21 @@ void Canvas2D_Win::CenterCamera()
 	glLoadIdentity();
 }
 
-Vector2D Canvas2D_Win::ScreenToWorld()
+Vector2D Canvas2D_Win::ScreenToWorld(const Vector2D& screenPos)
 {
 	RECT rect;
 
+	Vector2D worldPos;
+
 	GetClientRect(hwnd, &rect);
 
-	return Vector2D();
+	float offsetX = ((rect.right - rect.left) * 0.5f) / camera.scale.x;
+	float offsetY = ((rect.bottom - rect.top) * 0.5f) / camera.scale.y;
+
+	worldPos.x = screenPos.x / camera.scale.x + camera.position.x - offsetX;
+	worldPos.y = screenPos.y / camera.scale.y + camera.position.y - offsetY;
+
+	return worldPos;
 }
 
 Vector2D Canvas2D_Win::WorldToScreen()

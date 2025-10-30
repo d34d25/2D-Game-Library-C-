@@ -25,7 +25,7 @@ public:
 
 	void CenterCamera() override;
 
-	Vector2D ScreenToWorld() override;
+	Vector2D ScreenToWorld(const Vector2D& screenPos) override;
 
 	Vector2D WorldToScreen() override;
 };
