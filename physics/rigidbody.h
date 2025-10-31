@@ -2,7 +2,7 @@
 #include "my_types.h"
 #include <string>
 
-struct RigidbodyParams
+struct RigidBodyParams
 {
 	Transform* transform = nullptr;
 
@@ -31,7 +31,7 @@ struct RigidbodyParams
 	Vector2D scale = { 1.0f,1.0f };
 };
 
-class Rigidbody
+class RigidBody
 {
 
 private:
@@ -40,15 +40,15 @@ private:
 
 public:
 
-	Rigidbody() = default;
+	RigidBody() = default;
 
-	Rigidbody(const Rigidbody& other) = default;
+	RigidBody(const RigidBody& other) = default;
 
-	Rigidbody& operator=(const Rigidbody& other);
+	RigidBody& operator=(const RigidBody& other);
 
-	Rigidbody(RigidbodyParams params);
+	RigidBody(RigidBodyParams params);
 
-	~Rigidbody();
+	~RigidBody();
 
 	Transform* transform;
 
@@ -110,11 +110,11 @@ public:
 	void UpdateBody(float time, const Vector2D& gravity, float iterations);
 };
 
-Rigidbody CreateBodyBox(const RigidbodyParams& params);
+RigidBody CreateBodyBox(const RigidBodyParams& params);
 
-Rigidbody CreateBodyTriangle(const RigidbodyParams& params);
+RigidBody CreateBodyTriangle(const RigidBodyParams& params);
 
-Rigidbody CreateBodyCircle(const RigidbodyParams& params);
+RigidBody CreateBodyCircle(const RigidBodyParams& params);
 
 Shapes::Rectangle CalculateAABB_Polygon(const vector<Vector2D>& transformedVertices);
 

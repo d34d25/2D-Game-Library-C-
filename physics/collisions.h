@@ -36,20 +36,20 @@ bool AABBvsAABB(const Shapes::Rectangle& boxA, const Shapes::Rectangle& boxB);
 
 bool PointVsRect(const Vector2D& point, const Shapes::Rectangle& box);
 
-CollisionResult SAT(const Rigidbody& bodyA, const Rigidbody& bodyB);
+CollisionResult SAT(const RigidBody& bodyA, const RigidBody& bodyB);
 
-CollisionResult CircleVsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB);
+CollisionResult CircleVsPolygon(const RigidBody& bodyA, const RigidBody& bodyB);
 
-CollisionResult CircleVsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB);
+CollisionResult CircleVsCircle(const RigidBody& bodyA, const RigidBody& bodyB);
 
 
-ContactInfo FindContactPoints(const Rigidbody& bodyA, const Rigidbody& bodyB);
+ContactInfo FindContactPoints(const RigidBody& bodyA, const RigidBody& bodyB);
 
-ContactInfo ContactPointsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB);
+ContactInfo ContactPointsPolygon(const RigidBody& bodyA, const RigidBody& bodyB);
 
-ContactInfo ContactPointsPolygonCircle(const Rigidbody& bodyA, const Rigidbody& bodyB);
+ContactInfo ContactPointsPolygonCircle(const RigidBody& bodyA, const RigidBody& bodyB);
 
-ContactInfo ContactPointsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB);
+ContactInfo ContactPointsCircle(const RigidBody& bodyA, const RigidBody& bodyB);
 
 
 Projection ProjectVertices(const vector<Vector2D>& transformedVertices, const Vector2D& axis);

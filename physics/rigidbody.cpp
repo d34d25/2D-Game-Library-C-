@@ -3,7 +3,7 @@
 
 
 
-Rigidbody& Rigidbody::operator=(const Rigidbody& other)
+RigidBody& RigidBody::operator=(const RigidBody& other)
 {
 	if (this != &other)
 	{
@@ -46,7 +46,7 @@ Rigidbody& Rigidbody::operator=(const Rigidbody& other)
 	}
 }
 
-Rigidbody::Rigidbody(RigidbodyParams params)
+RigidBody::RigidBody(RigidBodyParams params)
 {
 	transform = params.transform;
 
@@ -83,7 +83,7 @@ Rigidbody::Rigidbody(RigidbodyParams params)
 	aabb = { 0.0f,0.0f,10.0f,10.0f };
 }
 
-Rigidbody::~Rigidbody()
+RigidBody::~RigidBody()
 {
 	if (this->transform)
 	{
@@ -91,56 +91,56 @@ Rigidbody::~Rigidbody()
 	}
 }
 
-bool Rigidbody::IsBox() const
+bool RigidBody::IsBox() const
 {
 	return type == types[0];
 }
 
-bool Rigidbody::IsTriangle() const
+bool RigidBody::IsTriangle() const
 {
 	return type == types[1];
 }
 
-bool Rigidbody::IsCircle() const
+bool RigidBody::IsCircle() const
 {
 	return type == types[2];
 }
 
-bool Rigidbody::HasInfiniteMass() const
+bool RigidBody::HasInfiniteMass() const
 {
 	return mass == INFINITY;
 }
 
-bool Rigidbody::HasZeroMass() const
+bool RigidBody::HasZeroMass() const
 {
 	return mass == 0.0f;
 }
 
-bool Rigidbody::HasInfiniteInertia() const
+bool RigidBody::HasInfiniteInertia() const
 {
 	return inertia == INFINITY;
 }
 
-bool Rigidbody::HasZeroInertia() const
+bool RigidBody::HasZeroInertia() const
 {
 	return inertia == 0.0f;
 }
 
-float Rigidbody::GetInverseMass() const
+float RigidBody::GetInverseMass() const
 {
 	if (HasInfiniteMass() || HasZeroMass()) return 0.0f;
 
 	return 1.0f / mass;
 }
 
-float Rigidbody::GetInverseInertia() const
+float RigidBody::GetInverseInertia() const
 {
 	if (HasInfiniteInertia() || HasZeroInertia()) return 0.0f;
 
 	return 1.0f / inertia;
 }
 
-vector<Vector2D> Rigidbody::GetTransformedVertices() const
+vector<Vector2D> RigidBody::GetTransformedVertices() const
 {
 	if ((shape.vertices.size() < 2) || shape.vertices.empty())
 	{
@@ -150,18 +150,18 @@ vector<Vector2D> Rigidbody::GetTransformedVertices() const
 	return transform->TransformVertices(shape.vertices);
 }
 
-Vector2D* Rigidbody::GetPosition()
+Vector2D* RigidBody::GetPosition()
 {
 	return &transform->position;
 }
 
-void Rigidbody::Move(const Vector2D& amount)
+void RigidBody::Move(const Vector2D& amount)
 {
 	transform->position.x += amount.x;
 	transform->position.y += amount.y;
 }
 
-void Rigidbody::CreateBox()
+void RigidBody::CreateBox()
 {
 	float halfW = width * 0.5f;
 	float halfH = height * 0.5f;
@@ -176,7 +176,7 @@ void Rigidbody::CreateBox()
 	type = types[0];
 }
 
-void Rigidbody::CreateTriangle()
+void RigidBody::CreateTriangle()
 {
 	float halfW = width * 0.5f;
 	
@@ -189,12 +189,12 @@ void Rigidbody::CreateTriangle()
 	type = types[1];
 }
 
-void Rigidbody::CreateCircle()
+void RigidBody::CreateCircle()
 {
 	type = types[2];
 }
 
-void Rigidbody::CalculateAABB()
+void RigidBody::CalculateAABB()
 {
 	if (IsCircle())
 	{
@@ -206,7 +206,7 @@ void Rigidbody::CalculateAABB()
 	}
 }
 
-void Rigidbody::UpdateBody(float time, const Vector2D& gravity, float iterations)
+void RigidBody::UpdateBody(float time, const Vector2D& gravity, float iterations)
 {
 	if (isStatic) return;
 
@@ -254,9 +254,9 @@ void Rigidbody::UpdateBody(float time, const Vector2D& gravity, float iterations
 	torque = 0.0f;
 }
 
-Rigidbody CreateBodyBox(const RigidbodyParams& params)
+RigidBody CreateBodyBox(const RigidBodyParams& params)
 {
-	Rigidbody body = Rigidbody(params);
+	RigidBody body = RigidBody(params);
 
 	float area = body.width * body.height;
 
@@ -276,9 +276,9 @@ Rigidbody CreateBodyBox(const RigidbodyParams& params)
 	return body;
 }
 
-Rigidbody CreateBodyTriangle(const RigidbodyParams& params)
+RigidBody CreateBodyTriangle(const RigidBodyParams& params)
 {
-	Rigidbody body = Rigidbody(params);
+	RigidBody body = RigidBody(params);
 
 	float area = 0.5f * body.width * body.height;
 
@@ -298,9 +298,9 @@ Rigidbody CreateBodyTriangle(const RigidbodyParams& params)
 	return body;
 }
 
-Rigidbody CreateBodyCircle(const RigidbodyParams& params)
+RigidBody CreateBodyCircle(const RigidBodyParams& params)
 {
-	Rigidbody body = Rigidbody(params);
+	RigidBody body = RigidBody(params);
 
 	float area = PI * body.radius * body.radius;
 

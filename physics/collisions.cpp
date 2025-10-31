@@ -17,7 +17,7 @@ bool PointVsRect(const Vector2D& point, const Shapes::Rectangle& box)
         point.y >= box.y && point.y <= box.y + box.height;
 }
 
-CollisionResult SAT(const Rigidbody& bodyA, const Rigidbody& bodyB)
+CollisionResult SAT(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     CollisionResult result = {};
 
@@ -124,7 +124,7 @@ CollisionResult SAT(const Rigidbody& bodyA, const Rigidbody& bodyB)
     return result;
 }
 
-CollisionResult CircleVsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB)
+CollisionResult CircleVsPolygon(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     CollisionResult result = {};
 
@@ -225,7 +225,7 @@ CollisionResult CircleVsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB)
     return result;
 }
 
-CollisionResult CircleVsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
+CollisionResult CircleVsCircle(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     CollisionResult result = {};
 
@@ -267,7 +267,7 @@ CollisionResult CircleVsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
     return result;
 }
 
-ContactInfo FindContactPoints(const Rigidbody& bodyA, const Rigidbody& bodyB)
+ContactInfo FindContactPoints(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     ContactInfo contactInfo = {};
 
@@ -291,7 +291,7 @@ ContactInfo FindContactPoints(const Rigidbody& bodyA, const Rigidbody& bodyB)
     return contactInfo;
 }
 
-ContactInfo ContactPointsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB)
+ContactInfo ContactPointsPolygon(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     ContactInfo contactInfo = {};
 
@@ -371,7 +371,7 @@ ContactInfo ContactPointsPolygon(const Rigidbody& bodyA, const Rigidbody& bodyB)
     return contactInfo;
 }
 
-ContactInfo ContactPointsPolygonCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
+ContactInfo ContactPointsPolygonCircle(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     ContactInfo contactInfo = {};
 
@@ -407,7 +407,7 @@ ContactInfo ContactPointsPolygonCircle(const Rigidbody& bodyA, const Rigidbody& 
     return contactInfo;
 }
 
-ContactInfo ContactPointsCircle(const Rigidbody& bodyA, const Rigidbody& bodyB)
+ContactInfo ContactPointsCircle(const RigidBody& bodyA, const RigidBody& bodyB)
 {
     ContactInfo contactInfo = {};
 
