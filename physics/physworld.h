@@ -7,6 +7,8 @@ struct PhysWorldParams
 	float dt;
 	int iterations = 10;
 	
+	bool useFriction = true;
+
 	bool directionalFriction = false;
 	float angleTolerance = 0.75f;
 };

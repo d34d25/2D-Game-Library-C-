@@ -30,6 +30,8 @@ RigidBodyParams platformAParams;
 
 RigidBody platformA;
 
+PhysWorldParams physParams;
+
 void Setup()
 {
 
@@ -37,7 +39,7 @@ void Setup()
 	bodyAParams.width = 40.0f;
 	bodyAParams.height = 40.0f;
 
-	bodyAParams.linearDamping = { 0.5f,0.0f };
+	bodyAParams.linearDamping = { 0.0f,0.0f };
 	bodyAParams.angularDamping = 0.5f;
 
 	bodyAParams.transform = new Transform({0,0});
@@ -46,8 +48,8 @@ void Setup()
 
 	bodyAParams.restitution = 0.0f;
 
-	bodyAParams.dynamicFriction = 0.0f;
-	bodyAParams.staticFriction = 0.0f;
+	bodyAParams.dynamicFriction = 0.4f;
+	bodyAParams.staticFriction = 0.6f;
 
 	bodyA = CreateBodyBox(bodyAParams);
 
@@ -97,11 +99,11 @@ void Setup()
 	bodies.push_back(&bodyB);
 	bodies.push_back(&platformA);
 
+	//physParams.useFriction = false;
+
 	physworld = new PhysWorld();
 
-	physworld->InitPhysWorld(bodies, {0.0f,90.0f});
-
-	cout << "main bodyA: " << &bodyA << "\n";
+	physworld->InitPhysWorld(bodies, {0.0f,90.0f}, physParams);
 }
 
 Image testImg;

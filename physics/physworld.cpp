@@ -2,8 +2,6 @@
 
 bool PhysWorld::ShouldSkipFriction(const Vector2D& normal, bool directionalFriction, float angleTolerance, const RigidBody& bodyA, const RigidBody& bodyB)
 {
-    if (!directionalFriction) return false;
-
     if (bodyA.IsCircle() || bodyB.IsCircle()) return false;
 
     if (gravity.x != 0.0f || gravity.y != 0.0f)
@@ -164,11 +162,7 @@ CollisionResult PhysWorld::ResolveCollisions(RigidBody* bodyA, RigidBody* bodyB)
     {
         result = CircleVsCircle(*bodyA, *bodyB);
     }
-    else
-    {
-        //error message
-    }
-
+    
     return result;
 }
 
@@ -187,7 +181,7 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 	float sf = 0.0f;
 	float df = 0.0f;
 
-	if (bodyA->staticFriction == 0 || bodyB->staticFriction == 0)
+	if (bodyA->staticFriction == 0.0f || bodyB->staticFriction == 0.0f)
 	{
 		sf = 0.0f;
 	}
@@ -196,7 +190,7 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 		sf = (bodyA->staticFriction + bodyB->staticFriction) * 0.5;
 	}
 
-	if (bodyA->dynamicFriction == 0 || bodyB->dynamicFriction == 0)
+	if (bodyA->dynamicFriction == 0.0f || bodyB->dynamicFriction == 0.0f)
 	{
 		df = 0.0f;
 	}
@@ -205,7 +199,7 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 		df = (bodyA->dynamicFriction + bodyB->dynamicFriction) * 0.5;
 	}
 
-	float e = 0;
+	float e = 0.0f;
 
 	if (bodyA->HasInfiniteMass() || bodyA->isStatic)
 	{
@@ -222,33 +216,33 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 
 	Vector2D contactList[2] = { contact1, contact2 };
 
-	this->jList.resize(contactCount);
-	this->frictionImpulseList.resize(contactCount);
-	this->impulseList.resize(contactCount);
-	this->raList.resize(contactCount);
-	this->rbList.resize(contactCount);
+	jList.resize(contactCount);
+	frictionImpulseList.resize(contactCount);
+	impulseList.resize(contactCount);
+	raList.resize(contactCount);
+	rbList.resize(contactCount);
 
 	for (int i = 0; i < contactCount; i++)
 	{
 
-		this->jList[i] = 0;
-		this->frictionImpulseList[i] = { 0,0 };
-		this->impulseList[i] = { 0,0 };
-		this->raList[i] = { 0,0 };
-		this->rbList[i] = { 0,0 };
+		jList[i] = 0;
+		frictionImpulseList[i] = { 0.0f,0.0f };
+		impulseList[i] = { 0.0f,0.0f };
+		raList[i] = { 0.0f,0.0f };
+		rbList[i] = { 0.0f,0.0f };
 	}
 
 
 	for (int i = 0; i < contactCount; i++)
 	{
-		Vector2D ra = { 0,0 };
-		Vector2D rb = { 0,0 };
+		Vector2D ra = { 0.0f,0.0f };
+		Vector2D rb = { 0.0f,0.0f };
 
 		ra = SubtractVectors(contactList[i], bodyA->transform->position);
 		rb = SubtractVectors(contactList[i], bodyB->transform->position);
 
-		this->raList[i] = ra;
-		this->rbList[i] = rb;
+		raList[i] = ra;
+		rbList[i] = rb;
 
 		Vector2D raPerp = { -ra.y,ra.x };
 		Vector2D rbPerp = { -rb.y,rb.x };
@@ -293,22 +287,22 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 			j /= contactCount;
 		}
 
-		this->jList[i] = j;
+		jList[i] = j;
 
-		Vector2D impulse = { 0,0 };
+		Vector2D impulse = { 0.0f,0.0f };
 
 		impulse.x = j * normal.x;
 		impulse.y = j * normal.y;
 
-		this->impulseList[i] = impulse;
+		impulseList[i] = impulse;
 	}
 
 	for (int i = 0; i < contactCount; i++)
 	{
-		Vector2D& impulse = this->impulseList[i];
+		Vector2D& impulse = impulseList[i];
 
-		Vector2D& ra = this->raList[i];
-		Vector2D& rb = this->rbList[i];
+		Vector2D& ra = raList[i];
+		Vector2D& rb = rbList[i];
 
 		if (!bodyA->isStatic)
 		{
@@ -333,101 +327,107 @@ void PhysWorld::ResolveCollisionsWithRotationsAndFriction(const Mainfold& mainfo
 		}
 	}
 
-	//friction
-	for (int i = 0; i < contactCount; i++)
+	if (params.useFriction)
 	{
-		Vector2D ra = { 0,0 };
-		Vector2D rb = { 0,0 };
-
-		ra = SubtractVectors(contactList[i], bodyA->transform->position);
-		rb = SubtractVectors(contactList[i], bodyB->transform->position);
-
-		this->raList[i] = ra;
-		this->rbList[i] = rb;
-
-		Vector2D raPerp = { -ra.y,ra.x };
-		Vector2D rbPerp = { -rb.y,rb.x };
-
-		Vector2D angularLinearVelA = ScaleVector(raPerp, bodyA->angularVelocity);
-		Vector2D angularLinearVelB = ScaleVector(rbPerp, bodyB->angularVelocity);
-
-		Vector2D relativeVel = SubtractVectors(
-			AddVectors(bodyB->linearVelocity, angularLinearVelB),
-			AddVectors(bodyA->linearVelocity, angularLinearVelA)
-		);
-
-		float dot = DotProduct(relativeVel, normal);
-		Vector2D tangent = SubtractVectors(relativeVel, ScaleVector(normal, dot));
-
-		if (AlmostEqualVector(tangent, { 0,0 })) continue;
-
-		tangent = NormalizeVector(tangent);
-
-		float raPerpDotT = DotProduct(raPerp, tangent);
-		float rbPerpDotT = DotProduct(rbPerp, tangent);
-
-		float denominator = bodyA->GetInverseMass() + bodyB->GetInverseMass() +
-			(raPerpDotT * raPerpDotT) * bodyA->GetInverseInertia() +
-			(rbPerpDotT * rbPerpDotT) * bodyB->GetInverseInertia();
-
-		float j = this->jList[i];
-
-		float jt = 0.0f;
-
-		jt = -DotProduct(relativeVel, tangent);
-
-		jt /= denominator;
-
-		jt /= contactCount;
-
-		Vector2D frictionImpulse = { 0,0 };
-
-		if (std::abs(jt) <= j * sf)
+		//friction
+		for (int i = 0; i < contactCount; i++)
 		{
-			frictionImpulse.x = jt * tangent.x;
-			frictionImpulse.y = jt * tangent.y;
-		}
-		else
-		{
-			frictionImpulse.x = -j * tangent.x * df;
-			frictionImpulse.y = -j * tangent.y * df;
-		}
+			Vector2D ra = { 0.0f,0.0f };
+			Vector2D rb = { 0.0f,0.0f };
 
-		this->frictionImpulseList[i] = frictionImpulse;
-	}
+			ra = SubtractVectors(contactList[i], bodyA->transform->position);
+			rb = SubtractVectors(contactList[i], bodyB->transform->position);
 
-	for (int i = 0; i < contactCount; i++)
-	{
-		Vector2D frictionImpulse = this->frictionImpulseList[i];
-		Vector2D ra = this->raList[i];
-		Vector2D rb = this->rbList[i];
+			raList[i] = ra;
+			rbList[i] = rb;
 
-		if (this->ShouldSkipFriction(normal, params.directionalFriction,
-			params.angleTolerance, *bodyA, *bodyB))
-		{
-			continue;
+			Vector2D raPerp = { -ra.y,ra.x };
+			Vector2D rbPerp = { -rb.y,rb.x };
+
+			Vector2D angularLinearVelA = ScaleVector(raPerp, bodyA->angularVelocity);
+			Vector2D angularLinearVelB = ScaleVector(rbPerp, bodyB->angularVelocity);
+
+			Vector2D relativeVel = SubtractVectors(
+				AddVectors(bodyB->linearVelocity, angularLinearVelB),
+				AddVectors(bodyA->linearVelocity, angularLinearVelA)
+			);
+
+			float dot = DotProduct(relativeVel, normal);
+			Vector2D tangent = SubtractVectors(relativeVel, ScaleVector(normal, dot));
+
+			if (AlmostEqualVector(tangent, { 0.0f,0.0f })) continue;
+
+			tangent = NormalizeVector(tangent);
+
+			float raPerpDotT = DotProduct(raPerp, tangent);
+			float rbPerpDotT = DotProduct(rbPerp, tangent);
+
+			float denominator = bodyA->GetInverseMass() + bodyB->GetInverseMass() +
+				(raPerpDotT * raPerpDotT) * bodyA->GetInverseInertia() +
+				(rbPerpDotT * rbPerpDotT) * bodyB->GetInverseInertia();
+
+			float j = jList[i];
+
+			float jt = 0.0f;
+
+			jt = -DotProduct(relativeVel, tangent);
+
+			jt /= denominator;
+
+			jt /= contactCount;
+
+			Vector2D frictionImpulse = { 0.0f,0.0f };
+
+			if (std::abs(jt) <= j * sf)
+			{
+				frictionImpulse.x = jt * tangent.x;
+				frictionImpulse.y = jt * tangent.y;
+			}
+			else
+			{
+				frictionImpulse.x = -j * tangent.x * df;
+				frictionImpulse.y = -j * tangent.y * df;
+			}
+
+			frictionImpulseList[i] = frictionImpulse;
 		}
 
-		if (!bodyA->isStatic)
+		for (int i = 0; i < contactCount; i++)
 		{
-			bodyA->linearVelocity.x += -frictionImpulse.x * bodyA->GetInverseMass();
-			bodyA->linearVelocity.y += -frictionImpulse.y * bodyA->GetInverseMass();
-		}
+			Vector2D frictionImpulse = frictionImpulseList[i];
+			Vector2D ra = raList[i];
+			Vector2D rb = rbList[i];
 
-		if (!bodyA->noRotation)
-		{
-			bodyA->angularVelocity += -CrossProduct(ra, frictionImpulse) * bodyA->GetInverseInertia();
-		}
+			if (params.directionalFriction)
+			{
+				if (ShouldSkipFriction(normal, params.directionalFriction,
+					params.angleTolerance, *bodyA, *bodyB))
+				{
+					continue;
+				}
+			}
 
-		if (!bodyB->isStatic)
-		{
-			bodyB->linearVelocity.x += frictionImpulse.x * bodyB->GetInverseMass();
-			bodyB->linearVelocity.y += frictionImpulse.y * bodyB->GetInverseMass();
-		}
+			if (!bodyA->isStatic)
+			{
+				bodyA->linearVelocity.x += -frictionImpulse.x * bodyA->GetInverseMass();
+				bodyA->linearVelocity.y += -frictionImpulse.y * bodyA->GetInverseMass();
+			}
 
-		if (!bodyB->noRotation)
-		{
-			bodyB->angularVelocity += CrossProduct(rb, frictionImpulse) * bodyB->GetInverseInertia();
+			if (!bodyA->noRotation)
+			{
+				bodyA->angularVelocity += -CrossProduct(ra, frictionImpulse) * bodyA->GetInverseInertia();
+			}
+
+			if (!bodyB->isStatic)
+			{
+				bodyB->linearVelocity.x += frictionImpulse.x * bodyB->GetInverseMass();
+				bodyB->linearVelocity.y += frictionImpulse.y * bodyB->GetInverseMass();
+			}
+
+			if (!bodyB->noRotation)
+			{
+				bodyB->angularVelocity += CrossProduct(rb, frictionImpulse) * bodyB->GetInverseInertia();
+			}
 		}
 	}
 }
