@@ -34,9 +34,11 @@ private:
 		const RigidBody& bodyA,
 		const RigidBody& bodyB);
 
-	PhysWorldParams params;
+	
 
 public:
+
+	PhysWorldParams params;
 
 	PhysWorld() = default;
 

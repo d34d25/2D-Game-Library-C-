@@ -1,3 +1,5 @@
+#include<cmath>
+#include<algorithm>
 #include "my_math.h"
 
 float DotProduct(const Vector2D& a, const Vector2D& b)
@@ -7,7 +9,7 @@ float DotProduct(const Vector2D& a, const Vector2D& b)
 
 float CrossProduct(const Vector2D& a, const Vector2D& b)
 {
-    return a.x * b.x - a.y * b.y;
+    return a.x * b.y - a.y * b.x;
 }
 
 Vector2D AddVectors(const Vector2D& a, const Vector2D& b)
@@ -32,16 +34,16 @@ Vector2D ScaleVector(const Vector2D& a, float scalar)
 
 float MagnitudeVector(const Vector2D& a)
 {
-    return sqrtf(a.x * a.x + a.y * a.y);
+    return std::sqrtf(a.x * a.x + a.y * a.y);
 }
+
 
 Vector2D NormalizeVector(const Vector2D& a)
 {
-    const float len = MagnitudeVector(a);
+    const float length = MagnitudeVector(a);
+    if (length == 0) return { 0,0 };
 
-    if (len == 0) return { 0.0f, 0.0f };
-
-    return { a.x / len, a.y / len};
+    return { a.x / length, a.y / length };
 }
 
 float Clamp(float value, float min, float max)
@@ -51,7 +53,7 @@ float Clamp(float value, float min, float max)
 
 bool AlmostEqualNumber(float a, float b)
 {
-    return abs(a - b) < EPSILON;
+    return std::abs(a - b) < EPSILON;
 }
 
 bool AlmostEqualVector(const Vector2D& a, const Vector2D& b)
@@ -61,12 +63,15 @@ bool AlmostEqualVector(const Vector2D& a, const Vector2D& b)
 
 float DistanceSquaredVector(const Vector2D& a, const Vector2D& b)
 {
-    return 0.0f;
+    float dx = a.x - b.x;
+    float dy = a.y - b.y;
+
+    return dx * dx + dy * dy;
 }
 
 float DistanceVector(const Vector2D& a, const Vector2D& b)
 {
-    return sqrtf(DistanceSquaredVector(a,b));
+    return std::sqrtf(DistanceSquaredVector(a, b));
 }
 
 float LengthSquaredVector(const Vector2D& a)
@@ -76,5 +81,13 @@ float LengthSquaredVector(const Vector2D& a)
 
 float LengthVector(const Vector2D& a)
 {
-    return sqrtf(LengthSquaredVector(a));
+    return std::sqrtf(LengthSquaredVector(a));
+}
+
+Vector2D LerpVec(const Vector2D& a, const Vector2D& b, float t)
+{
+    return {
+        a.x * (1.0f - t) + b.x * t,
+        a.y * (1.0f - t) + b.y * t
+    };
 }

@@ -237,6 +237,9 @@ void RigidBody::UpdateBody(float time, const Vector2D& gravity, float iterations
 	linearVelocity.x *= 1 - linearDamping.x * time;
 	linearVelocity.y *= 1 - linearDamping.y * time;
 
+	if (abs(linearVelocity.x) <= 0.0001) linearVelocity.x = 0.0f;
+	if (abs(linearVelocity.y) <= 0.0001) linearVelocity.y = 0.0f;
+
 	//angle
 	if (!HasZeroInertia())
 	{
@@ -244,7 +247,11 @@ void RigidBody::UpdateBody(float time, const Vector2D& gravity, float iterations
 	}
 
 	angularVelocity += anglularAcceleration * time;
-	transform->angleDEG += angularVelocity * time;
+	transform->angleRAD += angularVelocity * time;
+
+	angularVelocity *= 1 - angularDamping * time;
+
+	if (abs(angularVelocity) <= 0.0001) angularVelocity = 0.0f;
 
 	CalculateAABB();
 

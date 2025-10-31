@@ -145,5 +145,10 @@ RECT* Window_Win::GetRect()
     return &rect;
 }
 
+HWND Window_Win::GetHandle()
+{
+    return m_hwnd;
+}
+
 
 

@@ -1,4 +1,5 @@
 #include "my_types.h"
+#include <cmath>
 
 //MATRIX32 CLASS
 
@@ -67,11 +68,9 @@ Vector2D Matrix32::transformVector(const Vector2D& vec) const
 
 //TRANSFORM CLASS
 
-Transform::Transform(Vector2D position, Vector2D scale, float angleDEG) :
-    position(position), scale(scale)
+Transform::Transform(Vector2D position, Vector2D scale, float angleRAD) :
+    position(position), scale(scale), angleRAD(angleRAD)
 {
-    this->angleDEG = angleDEG;
-    angleRAD = this->angleDEG * (LOCAL_PI / 180.0f);
 }
 
 vector<Vector2D> Transform::TransformVertices(const vector<Vector2D>& localVertices)
@@ -97,10 +96,9 @@ vector<Vector2D> Transform::TransformVertices(const vector<Vector2D>& localVerti
     return transformed;
 }
 
-float Transform::GetAngleRAD()
+float Transform::GetAngleDEG()
 {
-    angleRAD = this->angleDEG * (LOCAL_PI / 180.0f);
-    return this->angleRAD;
+    return this->angleRAD * (180.0f/ LOCAL_PI);
 }
 
 

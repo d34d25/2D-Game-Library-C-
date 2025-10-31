@@ -33,4 +33,6 @@ public:
 	Canvas2D* GetCanvas() override;
 
 	RECT* GetRect();
+
+	HWND GetHandle();
 };

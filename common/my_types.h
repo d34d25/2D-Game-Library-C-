@@ -78,16 +78,14 @@ private:
 
 	const float LOCAL_PI = 3.1415927f; //to avoid circular dependency
 
-	float angleRAD;
-
 public:
 
-	float angleDEG;
+	float angleRAD;
 
 	Transform(
 		Vector2D position = { 0.0f,0.0f },
 		Vector2D scale = { 1.0f,1.0f },
-		float angleDEG = 0.0f
+		float angleRAD = 0.0f
 	);
 
 	Vector2D position;
@@ -95,7 +93,7 @@ public:
 
 	vector<Vector2D> TransformVertices(const vector<Vector2D>& localVertices);
 
-	float GetAngleRAD();
+	float GetAngleDEG();
 };
 
 

@@ -54,7 +54,7 @@ public:
 	//shapes
 	void DrawLine(const Vector2D& startPos, const Vector2D& endPos, const Color& color, int thickness = 1);
 
-	void DrawPolygon(const vector<Vector2D*> vertices, const Color& color);
+	void DrawPolygon(const Vector2D* vertices, size_t arraySize, const Color& color);
 
 	void DrawRect(const Shapes::Rectangle& rect, const Color color, float angle = 0.0f, const Vector2D& scale = { 1.0f,1.0f });
 
@@ -62,8 +62,7 @@ public:
 
 	void DrawTriangle(const Shapes::Triangle& rect, const Color color, float angle = 0.0f, const Vector2D& scale = { 1.0f,1.0f });
 
-
-	void DrawPolygonOutline(const vector<Vector2D*> vertices, const Color& color);
+	void DrawPolygonOutline(const Vector2D* vertices, size_t arraySize, const Color& color);
 
 	void DrawRectOutline(const Shapes::Rectangle& rect, const Color color, float angle = 0.0f, const Vector2D& scale = { 1.0f,1.0f });
 

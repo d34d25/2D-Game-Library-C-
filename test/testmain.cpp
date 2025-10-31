@@ -1,9 +1,108 @@
 #include "window_win.h"
 #include <iostream>
+#include "physworld.h"
+#include "input_win.h"
+#include <chrono>
+#include <thread>
 
 using namespace std;
 
-Shapes::Rectangle testRect;
+using Clock = chrono::high_resolution_clock;
+
+PhysWorld* physworld;
+
+RigidBodyParams bodyAParams;
+
+RigidBody bodyA;
+
+RigidBodyParams bodyBParams;
+
+RigidBody bodyB;
+
+RigidBodyParams bodyCParams;
+
+RigidBody bodyC;
+
+Input* testInput;
+
+
+RigidBodyParams platformAParams;
+
+RigidBody platformA;
+
+void Setup()
+{
+
+	bodyAParams.hasGravity = true;
+	bodyAParams.width = 40.0f;
+	bodyAParams.height = 40.0f;
+
+	bodyAParams.linearDamping = { 0.5f,0.0f };
+	bodyAParams.angularDamping = 0.5f;
+
+	bodyAParams.transform = new Transform({0,0});
+
+	bodyAParams.noRotation = false;
+
+	bodyAParams.restitution = 0.0f;
+
+	bodyAParams.dynamicFriction = 0.0f;
+	bodyAParams.staticFriction = 0.0f;
+
+	bodyA = CreateBodyBox(bodyAParams);
+
+	bodyBParams.density = 2.0f;
+	bodyBParams.hasGravity = false;
+	bodyBParams.width = 40.0f;
+	bodyBParams.height = 40.0f;
+
+	bodyBParams.linearDamping = { 0.0f,0.0f };
+	bodyBParams.angularDamping = 0.0f;
+
+	bodyBParams.restitution = 0.0f;
+
+	bodyBParams.transform = new Transform({-60.0f,0.0f});
+
+	bodyB = CreateBodyTriangle(bodyBParams);
+
+	bodyCParams.hasGravity = true;
+	bodyCParams.radius = 40.0f;
+
+	bodyCParams.linearDamping = { 0.5f,0.5f };
+	bodyCParams.angularDamping = 0.5f;
+
+	bodyCParams.isStatic = false;
+
+	bodyCParams.transform = new Transform({0.0f,60.0f});
+
+	bodyC = CreateBodyCircle(bodyCParams);
+
+	platformAParams.hasGravity = false;
+
+	platformAParams.width = 1200.0f;
+	platformAParams.height = 40.0f;
+
+	platformAParams.isStatic = true;
+
+	platformAParams.transform = new Transform({0.0f,400.0f});
+
+	platformAParams.noRotation = true;
+
+	platformA = CreateBodyBox(platformAParams);
+
+	vector<RigidBody*> bodies;
+
+	bodies.push_back(&bodyC);
+	bodies.push_back(&bodyA);
+	bodies.push_back(&bodyB);
+	bodies.push_back(&platformA);
+
+	physworld = new PhysWorld();
+
+	physworld->InitPhysWorld(bodies, {0.0f,90.0f});
+
+	cout << "main bodyA: " << &bodyA << "\n";
+}
 
 Image testImg;
 
@@ -13,23 +112,43 @@ void Draw(Canvas2D* canvas)
 
 	canvas->BeginCameraTransform();
 	
-	Shapes::Circle testCircle;
-	testCircle.x = 30;
-	testCircle.y = 30;
-	testCircle.radius = 30;
-	canvas->DrawCircle(testCircle, { 0,0,255,255 });
+	canvas->DrawPolygon(bodyA.GetTransformedVertices().data(), bodyA.GetTransformedVertices().size(), {0,255,0,255});
 
-	canvas->DrawRect(testRect, { 0,255,0,100 }, 0);
+	canvas->DrawPolygon(bodyB.GetTransformedVertices().data(), bodyB.GetTransformedVertices().size(), {0,0,255,255});
 
-	Shapes::Triangle testTriangle;
-	testTriangle.x = 60;
-	testTriangle.y = 60;
-	testTriangle.base = 20;
-	testTriangle.height = 20;
+	canvas->DrawPolygon(platformA.GetTransformedVertices().data(), platformA.GetTransformedVertices().size(), {255,0,255,255});
 
-	canvas->DrawTriangle(testTriangle, { 255,255,0,150 }, 45);
+	Shapes::Circle bodyCircle;
 
-	canvas->DrawImage(testImg, { -100,-100 }, nullptr);
+	bodyCircle.radius = bodyC.radius;
+
+	bodyCircle.x = bodyC.transform->position.x - bodyCircle.radius * 0.5f;
+	bodyCircle.y = bodyC.transform->position.y - bodyCircle.radius * 0.5f;
+
+	canvas->DrawCircle(bodyCircle, {255,0,0,255});
+	canvas->DrawCircleOutline(bodyCircle, {255,255,0,255});
+
+	canvas->DrawRectOutline(bodyA.aabb, { 255,255,255,255 });
+
+	canvas->DrawRectOutline(bodyB.aabb, { 255,255,255,255 });
+
+	canvas->DrawRectOutline(bodyC.aabb, { 255,255,255,255 });
+
+
+	for (float x = -1000.0f; x <= 1000.0f; x += 20.0f)
+	{
+		Vector2D startPos = { x, -1000.0f };
+		Vector2D endPos = { x, 1000.0f };
+		canvas->DrawLine(startPos, endPos, { 0,255,255,100 });
+	}
+
+	for (float y = -1000.0f; y <= 1000.0f; y += 20.0f)
+	{
+		Vector2D startPos = { -1000.0f, y };
+		Vector2D endPos = { 1000.0f, y };
+		canvas->DrawLine(startPos, endPos, { 0,255,255,100 });
+	}
+
 
 	canvas->RestoreCameraTransform();
 
@@ -42,9 +161,40 @@ void Update(Canvas2D* canvas)
 {
 	//testRect.x += 2.0f;
 
+	testInput->Update();
 
-	canvas->camera.position.x = 0;
-	canvas->camera.position.y = 0;
+	canvas->camera.position.x = bodyA.transform->position.x;
+	canvas->camera.position.y = bodyA.transform->position.y;
+
+	Vector2D forceToApply = { 0.0f,0.0f };
+
+	const float FORCE = 2000000;
+
+	if (testInput->IskeyHeld(VK_W))
+	{
+		forceToApply.y = -FORCE * 1.5f;
+	}
+	else if (testInput->IskeyHeld(VK_S))
+	{
+		forceToApply.y = FORCE;
+	}
+
+	if (testInput->IskeyHeld(VK_A))
+	{
+		forceToApply.x = -FORCE;
+	}
+	else if (testInput->IskeyHeld(VK_D))
+	{
+		forceToApply.x = FORCE;
+	}
+
+	bodyA.force.x = forceToApply.x;
+	bodyA.force.y = forceToApply.y;
+
+	forceToApply.x = 0.0f;
+	forceToApply.y = 0.0f;
+
+	physworld->Step();
 
 	//canvas->camera.angleDEG += 1.0f;
 }
@@ -56,27 +206,48 @@ int main()
 
 	pWindow->InitWindow(200, 200, 720, 480, "title text");
 
+	testInput = new Input_Win();
+
+	static_cast<Input_Win*>(testInput)->Init_Input_Win(static_cast<Window_Win*>(pWindow)->GetHandle());
+
 	Canvas2D* windowCanvas = pWindow->GetCanvas();
 
-	testRect.x = 0;
-	testRect.y = 0;
-	testRect.width = 60;
-	testRect.height = 60;
+	auto previousTime = Clock::now();
 
-	testImg = windowCanvas->LoadImg("D:\\Sprite-0001.tga");
-	testImg.alpha = 255;
+	Setup();
+
+	const float FIXED_DT = 1.0f / 60.0f;
+	float accumulator = 0.0f;
+
+	physworld->params.dt = FIXED_DT;
 
 	while (!pWindow->ShouldClose())
 	{
 		pWindow->ProcessMessages();
 
-		Update(windowCanvas);
+		auto currentTime = Clock::now();
+
+		chrono::duration<float> elapsed = currentTime - previousTime;
+
+		previousTime = currentTime;
+
+		float frameTime = elapsed.count();
+
+		accumulator += frameTime;
+
+		while (accumulator >= FIXED_DT)
+		{
+			Update(windowCanvas);
+
+			accumulator -= FIXED_DT;
+		}
 
 		Draw(windowCanvas);
 
-		Sleep(17);
+		this_thread::sleep_for(chrono::milliseconds(10));
 	}
 
+	delete physworld;
 
 	delete pWindow;
 

@@ -61,7 +61,7 @@ void Canvas2D::ApplyCameraTransform()
 {
 	glTranslatef(0, 0, 0.0f);
 
-	glRotatef(camera.angleDEG, 0.0f, 0.0f, 1.0f);
+	glRotatef(camera.angleRAD, 0.0f, 0.0f, 1.0f);
 
 	glScalef(camera.scale.x, camera.scale.y, 1.0f);
 
@@ -134,9 +134,9 @@ void Canvas2D::DrawLine(const Vector2D& startPos, const Vector2D& endPos, const 
 	glLineWidth(1.0f);
 }
 
-void Canvas2D::DrawPolygon(const vector<Vector2D*> vertices, const Color& color)
+void Canvas2D::DrawPolygon(const Vector2D* vertices, size_t arraySize, const Color& color)
 {
-	if (vertices.size() < 3) return;
+	if (arraySize < 3) return;
 
 	OPGL_Color glColor = ToOpenGLColor(color);
 
@@ -144,9 +144,9 @@ void Canvas2D::DrawPolygon(const vector<Vector2D*> vertices, const Color& color)
 
 	glBegin(GL_POLYGON);
 	
-	for (size_t i = 0; i < vertices.size(); i++)
+	for (size_t i = 0; i < arraySize; i++)
 	{
-		glVertex2f(vertices[i]->x, vertices[i]->y);
+		glVertex2f(vertices[i].x, vertices[i].y);
 	}
 
 	glEnd();
@@ -240,9 +240,9 @@ void Canvas2D::DrawTriangle(const Shapes::Triangle& triangle, const Color color,
 	glPopMatrix();
 }
 
-void Canvas2D::DrawPolygonOutline(const vector<Vector2D*> vertices, const Color& color)
+void Canvas2D::DrawPolygonOutline(const Vector2D* vertices, size_t arraySize, const Color& color)
 {
-	if (vertices.size() < 3) return;
+	if (arraySize < 3) return;
 
 	OPGL_Color glColor = ToOpenGLColor(color);
 
@@ -250,9 +250,9 @@ void Canvas2D::DrawPolygonOutline(const vector<Vector2D*> vertices, const Color&
 
 	glBegin(GL_LINE_LOOP);
 
-	for (size_t i = 0; i < vertices.size(); i++)
+	for (size_t i = 0; i < arraySize; i++)
 	{
-		glVertex2f(vertices[i]->x, vertices[i]->y);
+		glVertex2f(vertices[i].x, vertices[i].y);
 	}
 
 	glEnd();
