@@ -32,6 +32,8 @@ protected:
 
 public:
 
+	virtual void Init_Input(void* handle) = 0;
+
 	Vector2D GetMousePosition() const;
 
 	virtual void Update() = 0;

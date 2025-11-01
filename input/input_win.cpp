@@ -1,8 +1,8 @@
 #include "input_win.h"
 
-void Input_Win::Init_Input_Win(HWND hwnd)
+void Input_Win::Init_Input(void* handle)
 {
-	this->hwnd = hwnd;
+	this->hwnd = reinterpret_cast<HWND>(handle);
 
 	for (int key = 0; key <= 255; ++key)
 	{

@@ -34,5 +34,5 @@ public:
 
 	RECT* GetRect();
 
-	HWND GetHandle();
+	void* GetHandle() override;
 };

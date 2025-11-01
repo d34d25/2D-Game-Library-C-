@@ -1,9 +1,8 @@
-#include "window_win.h"
 #include <iostream>
-#include "physworld.h"
-#include "input_win.h"
 #include <chrono>
 #include <thread>
+#include "entry.h"
+#include "physworld.h"
 
 using namespace std;
 
@@ -204,13 +203,9 @@ void Update(Canvas2D* canvas)
 int main()
 {
 
-	Window* pWindow = new Window_Win();
+	Window* pWindow = mCreateWindow(200,200,720,480,"title text");
 
-	pWindow->InitWindow(200, 200, 720, 480, "title text");
-
-	testInput = new Input_Win();
-
-	static_cast<Input_Win*>(testInput)->Init_Input_Win(static_cast<Window_Win*>(pWindow)->GetHandle());
+	testInput = mCreateInput(pWindow->GetHandle());
 
 	Canvas2D* windowCanvas = pWindow->GetCanvas();
 
@@ -251,7 +246,9 @@ int main()
 
 	delete physworld;
 
-	delete pWindow;
+	mDestroyInput(testInput);
+
+	mDestroyWindow(pWindow);
 
 	return 0;
 }

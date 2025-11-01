@@ -145,9 +145,9 @@ RECT* Window_Win::GetRect()
     return &rect;
 }
 
-HWND Window_Win::GetHandle()
+void* Window_Win::GetHandle()
 {
-    return m_hwnd;
+    return reinterpret_cast<void*>(m_hwnd);
 }
 
 

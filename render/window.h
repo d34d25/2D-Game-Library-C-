@@ -14,6 +14,8 @@ protected:
 
 	Canvas2D* canvas = nullptr;
 
+	void* handle;
+
 public:
 
 	string title;
@@ -25,6 +27,8 @@ public:
 	virtual void ProcessMessages() = 0;
 
 	virtual Canvas2D* GetCanvas() = 0;
+
+	virtual void* GetHandle() = 0;
 
 	bool ShouldClose() const { return shouldClose; };
 	bool IsFocused() const { return isFocused; };

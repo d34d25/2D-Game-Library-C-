@@ -88,7 +88,7 @@ private:
 
 public:
 
-	void Init_Input_Win(HWND hwnd);
+	void Init_Input(void* handle) override;
 
 	void Destroy_Input_Win();
 
