@@ -108,44 +108,6 @@ float Transform::GetAngleDEG()
 
 //IMAGE CLASS
 
-Image::Image(Image&& other) noexcept
-{
-    *this = move(other);
-}
-
-Image& Image::operator=(Image&& other) noexcept
-{
-    if (this != &other)
-    {
-        if (handle && cleanup)
-        {
-            cleanup(handle);
-        }
-
-        width = other.width, height = other.height;
-        alpha = other.alpha;
-
-        data = move(other.data);
-
-        handle = other.handle;
-
-        cleanup = move(other.cleanup);
-
-        other.handle = nullptr;
-        other.cleanup = nullptr;
-    }
-
-    return *this;
-}
-
-Image::~Image()
-{
-    if (handle && cleanup)
-    {
-        cleanup(handle);
-        handle = nullptr;
-    }
-}
 
 bool Image::isValid() const
 {

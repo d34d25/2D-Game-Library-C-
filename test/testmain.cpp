@@ -31,8 +31,18 @@ RigidBody platformA;
 
 PhysWorldParams physParams;
 
-void Setup()
+Image testImg;
+
+void Setup(Canvas2D* canvas)
 {
+	testImg = canvas->LoadImg("D:\\Sprite-0001.tga");
+
+	if (!testImg.isValid())
+	{
+		cerr << "failed to load image" << "\n";
+	}
+	
+	canvas->camera.scale = { 0.5f,0.5f };
 
 	bodyAParams.hasGravity = true;
 	bodyAParams.width = 40.0f;
@@ -105,8 +115,6 @@ void Setup()
 	physworld->InitPhysWorld(bodies, {0.0f,90.0f}, physParams);
 }
 
-Image testImg;
-
 void Draw(Canvas2D* canvas)
 {
 	canvas->ClearCanvas({ 0,0,0,255});
@@ -135,6 +143,7 @@ void Draw(Canvas2D* canvas)
 
 	canvas->DrawRectOutline(bodyC.aabb, { 255,255,255,255 });
 
+	canvas->DrawImage(testImg, { 0,0 }, nullptr);
 
 	for (float x = -1000.0f; x <= 1000.0f; x += 20.0f)
 	{
@@ -150,10 +159,7 @@ void Draw(Canvas2D* canvas)
 		canvas->DrawLine(startPos, endPos, { 0,255,255,100 });
 	}
 
-
 	canvas->RestoreCameraTransform();
-
-	
 
 	canvas->Present();
 }
@@ -208,10 +214,10 @@ int main()
 	testInput = mCreateInput(pWindow->GetHandle());
 
 	Canvas2D* windowCanvas = pWindow->GetCanvas();
-
+	
 	auto previousTime = Clock::now();
 
-	Setup();
+	Setup(windowCanvas);
 
 	const float FIXED_DT = 1.0f / 60.0f;
 	float accumulator = 0.0f;

@@ -379,7 +379,7 @@ Image Canvas2D::LoadImg(const string& filepath)
 	Image img;
 	img.width = width;
 	img.height = height;
-	img.alpha = 1.0f;
+	img.alpha = 255;
 
 	img.data.resize(pixelCount * Image::CHANNELS);
 

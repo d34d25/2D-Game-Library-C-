@@ -98,10 +98,6 @@ public:
 
 
 
-
-
-
-
 class Image
 {
 public:
@@ -112,23 +108,14 @@ public:
 
 	float alpha = 255.0f;
 
-	void* handle;
-
 	vector<unsigned char> data;
 
-	function<void(void*&)> cleanup;
-
-	Image() :handle(nullptr) {};
+	Image() {};
 
 	Image(int w, int h, int a) : width(w), height(h),
-		data(w* h* CHANNELS), alpha(a), handle(nullptr) {
-	}
+		data(w* h* CHANNELS), alpha(a) {}
 
-	Image(Image&& other) noexcept;
-
-	Image& operator=(Image&& other) noexcept;
-
-	~Image();
+	~Image() = default;
 
 	bool isValid() const;
 
