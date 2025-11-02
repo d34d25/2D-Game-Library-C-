@@ -125,6 +125,8 @@ void Window_Win::InitWindow(int width, int height, const string& title, float pr
         m_hInstance,
         NULL
     );
+
+    SetWindowLongPtr(m_hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
     
     canvas = new Canvas2D_Win();
 

@@ -209,7 +209,7 @@ void Update(Canvas2D* canvas)
 int main()
 {
 
-	Window* pWindow = mCreateWindow(1200, 200, "title text", 0.7f);
+	Window* pWindow = mCreateWindow(680, 360, "title text", 0.7f);
 
 	testInput = mCreateInput(pWindow->GetHandle());
 
