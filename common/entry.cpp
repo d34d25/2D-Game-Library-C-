@@ -1,6 +1,6 @@
 #include "entry.h"
 
-Window* mCreateWindow(int x, int y, int width, int height, string title)
+Window* mCreateWindow(int width, int height, string title, float proportion = 0.0f)
 {
     Window* pWindow = nullptr;
 
@@ -9,7 +9,7 @@ Window* mCreateWindow(int x, int y, int width, int height, string title)
 
     pWindow = new Window_Win();
 
-    pWindow->InitWindow(x, y, width, height, title);
+    pWindow->InitWindow(width, height, title, proportion);
 
 //#elif __linux__
 

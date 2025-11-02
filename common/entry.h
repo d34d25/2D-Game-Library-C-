@@ -5,7 +5,7 @@
 
 using namespace std;
 
-Window* mCreateWindow(int x, int y, int width, int height, string title);
+Window* mCreateWindow(int width, int height, string title, float proportion);
 
 void mDestroyWindow(Window* window);
 

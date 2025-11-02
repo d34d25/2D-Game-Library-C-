@@ -1,11 +1,14 @@
 #include "canvas2d_win.h"
 
-void Canvas2D_Win::Init_OpenGL_Win(HWND hwnd)
+void Canvas2D_Win::Init_OpenGL_Win(HWND hwnd, float width, float height)
 {
 	RECT rect;
 	GetClientRect(hwnd, &rect);
 
 	this->hwnd = hwnd;
+
+	this->renderW = width;
+	this->renderH = height;
 
 	hdc = GetDC(hwnd);
 
@@ -52,18 +55,24 @@ void Canvas2D_Win::Resize()
 {
 	RECT rect;
 	GetClientRect(hwnd, &rect);
-	glViewport(0, 0, rect.right, rect.bottom);
+	int windowW = rect.right - rect.left;
+	int windowH = rect.bottom - rect.top;
+
+	glViewport(0, 0, windowW, windowH);
 }
 
 void Canvas2D_Win::CenterCamera()
 {
 	RECT rect;
 	GetClientRect(hwnd, &rect);
+	int windowW = rect.right - rect.left;
+	int windowH = rect.bottom - rect.top;
 
-	glViewport(0, 0, rect.right, rect.bottom);
+	glViewport(0, 0, windowW, windowH);
 
-	float halfWidth = rect.right * 0.5f / camera.scale.x;
-	float halfHeight = rect.bottom * 0.5f / camera.scale.y;
+
+	float halfWidth = renderW * 0.5f / camera.scale.x;
+	float halfHeight = renderH * 0.5f / camera.scale.y;
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();

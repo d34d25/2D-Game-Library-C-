@@ -1,6 +1,7 @@
 #include <codecvt>
 #include "window_win.h"
 #include <iostream>
+#include "my_math.h"
 
 LRESULT WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
@@ -12,10 +13,8 @@ LRESULT WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 
         if (windowWin)
         {
-           
             if (windowWin->GetCanvas())
             {
-                GetClientRect(hwnd, &windowWin->rect);
                 windowWin->GetCanvas()->Resize();
             }
         }
@@ -46,7 +45,7 @@ wstring Window_Win::ConvertStringToWString(const string& className)
     }
 }
 
-void Window_Win::InitWindow(int x, int y, int width, int height, const string& title)
+void Window_Win::InitWindow(int width, int height, const string& title, float proportion)
 {
 
     classNamew = ConvertStringToWString(title);
@@ -66,40 +65,70 @@ void Window_Win::InitWindow(int x, int y, int width, int height, const string& t
 
     RegisterClass(&wndClass);
 
-    DWORD style = WS_OVERLAPPEDWINDOW;
+    DWORD style = WS_OVERLAPPED | WS_SYSMENU | WS_SYSMENU | WS_MINIMIZEBOX;
 
-    
-    DWORD exStyle = 0;
+    float aspectRatio = width / height;
 
-    rect.left = x;
-    rect.top = y;
+    HMONITOR monitor = MonitorFromWindow(NULL, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi = { sizeof(mi) };
+    GetMonitorInfo(monitor, &mi);
 
-    rect.right = width;
-    rect.bottom = height;
+    int screenWidth = mi.rcWork.right - mi.rcWork.left;
+    int screenHeight = mi.rcWork.bottom - mi.rcWork.top;
 
-    AdjustWindowRect(&rect, style, false);
+    float scaleX = static_cast<float>(screenWidth) / width;
+    float scaleY = static_cast<float>(screenHeight) / height;
+
+    float scale;
+    int scaledWidth, scaledHeight;
+
+    if (proportion == 0.0f)
+    {
+        scaledWidth = width;
+        scaledHeight = height;
+    }
+    else
+    {
+        float scaleX = static_cast<float>(screenWidth) / width;
+        float scaleY = static_cast<float>(screenHeight) / height;
+        scale = m_min(scaleX, scaleY) * proportion;
+
+        scaledWidth = static_cast<int>(width * scale);
+        scaledHeight = static_cast<int>(height * scale);
+    }
+
+    rect.left = 0;
+    rect.top = 0;
+
+    rect.right = scaledWidth;
+    rect.bottom = scaledHeight;
+
+    AdjustWindowRect(&rect, style, FALSE);
+
+    int finalWidth = rect.right - rect.left;
+    int finalHeight = rect.bottom - rect.top;
+
+    int posX = mi.rcWork.left + (screenWidth - finalWidth) / 2;
+    int posY = mi.rcWork.top + (screenHeight - finalHeight) / 2;
 
     m_hwnd = CreateWindowEx(
-        exStyle,
+        0,
         CLASS_NAME,
         CLASS_NAME,
         style,
-        rect.left,
-        rect.top,
-        rect.right - rect.left,
-        rect.bottom - rect.top,
+        posX,
+        posY,
+        finalWidth,
+        finalHeight,
         NULL,
         NULL,
         m_hInstance,
         NULL
     );
-
-    SetWindowLongPtr(m_hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
-
     
     canvas = new Canvas2D_Win();
 
-    static_cast<Canvas2D_Win*>(canvas)->Init_OpenGL_Win(m_hwnd);
+    static_cast<Canvas2D_Win*>(canvas)->Init_OpenGL_Win(m_hwnd, width, height);
 
     ShowWindow(m_hwnd, SW_SHOW);
 }

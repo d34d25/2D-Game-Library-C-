@@ -20,7 +20,7 @@ public:
 
 	string title;
 
-	virtual void InitWindow(int x, int y, int width, int height, const string& title) = 0;
+	virtual void InitWindow(int width, int height, const string& title, float proportion) = 0;
 
 	virtual ~Window() = default;
 

@@ -15,7 +15,7 @@ private:
 
 public:
 
-	void Init_OpenGL_Win(HWND hwnd);
+	void Init_OpenGL_Win(HWND hwnd, float width, float height);
 
 	void Destroy_OpenGL_Win();
 

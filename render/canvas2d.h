@@ -41,6 +41,8 @@ protected:
 
 	GLuint CreateTextureFromImage(const Image& image);
 
+	float renderW, renderH;
+
 public:
 
 	Camera camera = {};

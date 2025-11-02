@@ -18,13 +18,11 @@ private:
 
 	wstring ConvertStringToWString(const string& className);
 
-	
-
 public:
 
 	RECT rect = {};
 
-	void InitWindow(int x, int y, int width, int height, const string& title) override;
+	void InitWindow(int width, int height, const string& title, float proportion) override;
 
 	~Window_Win();
 

@@ -42,7 +42,7 @@ void Setup(Canvas2D* canvas)
 		cerr << "failed to load image" << "\n";
 	}
 	
-	canvas->camera.scale = { 0.5f,0.5f };
+	canvas->camera.scale = { 1.0f,1.0f };
 
 	bodyAParams.hasGravity = true;
 	bodyAParams.width = 40.0f;
@@ -209,7 +209,7 @@ void Update(Canvas2D* canvas)
 int main()
 {
 
-	Window* pWindow = mCreateWindow(200,200,720,480,"title text");
+	Window* pWindow = mCreateWindow(1200, 200, "title text", 0.7f);
 
 	testInput = mCreateInput(pWindow->GetHandle());
 
